@@ -400,6 +400,14 @@ function Leaderboards({ matches }) {
 
   if (votes === null || preds === null) return <p className="mono-dim">Calculating standings…</p>;
 
+  // Hide internal/test entries from the public board (case-insensitive,
+  // matches any name containing "denzil" or "test", e.g. "Test", "denzil 2").
+  const EXCLUDE = ["denzil", "test"];
+  const isExcluded = name => {
+    const n = (name || "").trim().toLowerCase();
+    return !n || EXCLUDE.some(x => n.includes(x));
+  };
+
   // Finished matches only (use statusOf for canonical FT detection)
   const now = new Date();
   const finished = {};
@@ -412,7 +420,7 @@ function Leaderboards({ matches }) {
   // Outcome leaderboard
   const oUsers = {};
   for (const v of votes) {
-    const nm = (v.name || "").trim(); if (!nm) continue;
+    const nm = (v.name || "").trim(); if (!nm || isExcluded(nm)) continue;
     const m = finished[String(v.match_id)];
     if (!oUsers[nm]) oUsers[nm] = { name: nm, total: 0, correct: 0, points: 0 };
     if (m) {
@@ -426,7 +434,7 @@ function Leaderboards({ matches }) {
   // Score leaderboard
   const sUsers = {};
   for (const p of preds) {
-    const nm = (p.name || "").trim(); if (!nm) continue;
+    const nm = (p.name || "").trim(); if (!nm || isExcluded(nm)) continue;
     const m = finished[String(p.match_id)];
     if (!sUsers[nm]) sUsers[nm] = { name: nm, total: 0, exact: 0, points: 0, predictions: [] };
     if (m) {
